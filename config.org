@@ -167,7 +167,8 @@ emacs --quick --script ~/.emacs.d/gen-env-file.el
                 (set-time-zone-rule newtz))))
           env))))
 
-  (load-env-file "~/.emacs.d/data/env.el")
+  (if IS-MAC
+      (load-env-file "~/.emacs.d/data/env.el"))
 #+end_src
 
 ** Package manager
@@ -2953,6 +2954,11 @@ Pop window
     ;; (LaTeX-left-right-indent-level . 0)
     ;; (TeX-brace-indent-level . 0)
     :config
+    (add-to-list 'TeX-command-list
+               '("LatexMk-XeLaTeX"
+                 "latexmk -xelatex -interaction=nonstopmode -synctex=1 %s"
+                 TeX-run-TeX nil t
+                 :help "Run LatexMk with XeLaTeX"))
     (add-hook 'LaTeX-mode-hook '(lambda ()
                                   (setq TeX-command-default "LaTeXMk")))
 
@@ -3464,6 +3470,17 @@ Manage chezmoi repo everywhere
   (defun open-chezmoi-git ()
     (interactive)
     (magit-status "~/.local/share/chezmoi/"))
+#+end_src
+
+** Elcord
+#+begin_src emacs-lisp
+  (leaf elcord
+    :ensure (elcord :host github :repo "Mstrodl/elcord")
+    :setq
+    (elcord-display-line-numbers . nil)
+    (elcord-refresh-rate . 1)
+    (elcord-boring-buffers-regexp-list . nil)
+    (elcord-use-major-mode-as-main-icon . t))
 #+end_src
 
 * Libs

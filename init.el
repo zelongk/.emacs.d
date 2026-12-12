@@ -76,7 +76,8 @@
               (set-time-zone-rule newtz))))
         env))))
 
-(load-env-file "~/.emacs.d/data/env.el")
+(if IS-MAC
+    (load-env-file "~/.emacs.d/data/env.el"))
 
 (eval-and-compile
     (setq custom-file (make-temp-file "emacs-custom-")))
@@ -2457,6 +2458,11 @@ With optional argument FRAME, return the list of buffers of FRAME."
   ;; (LaTeX-left-right-indent-level . 0)
   ;; (TeX-brace-indent-level . 0)
   :config
+  (add-to-list 'TeX-command-list
+             '("LatexMk-XeLaTeX"
+               "latexmk -xelatex -interaction=nonstopmode -synctex=1 %s"
+               TeX-run-TeX nil t
+               :help "Run LatexMk with XeLaTeX"))
   (add-hook 'LaTeX-mode-hook '(lambda ()
                                 (setq TeX-command-default "LaTeXMk")))
 
@@ -2846,6 +2852,14 @@ expansion, then cdlatex expansion."
 (defun open-chezmoi-git ()
   (interactive)
   (magit-status "~/.local/share/chezmoi/"))
+
+(leaf elcord
+  :ensure (elcord :host github :repo "Mstrodl/elcord")
+  :setq
+  (elcord-display-line-numbers . nil)
+  (elcord-refresh-rate . 1)
+  (elcord-boring-buffers-regexp-list . nil)
+  (elcord-use-major-mode-as-main-icon . t))
 
 (leaf nerd-icons
   :ensure (nerd-icons :host github :repo "rainstormstudio/nerd-icons.el"))
