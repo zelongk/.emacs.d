@@ -323,7 +323,7 @@ Move temp files into cache directory
     :setq
     (fontaine-presets
      . '((small
-          :default-height 180)
+          :default-height 160)
          (regular)
          (medium
           :default-weight semilight
@@ -341,7 +341,9 @@ Move temp files into cache directory
           
           :variable-pitch-family "Source Sans 3")))
     :config
-    (fontaine-set-preset 'regular))
+    (if IS-MAC
+        (fontaine-set-preset 'regular)
+      (fontaine-set-preset 'small)))
 
   ;; Use Symbols Nerd Font as fallback for private-use icons
   (set-fontset-font t 'unicode (font-spec :family "Symbols Nerd Font Mono" :size 22) nil 'prepend)
