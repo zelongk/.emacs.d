@@ -1240,7 +1240,7 @@ Specific to the current window's mode line.")
       (my/yas-write-skip-file dir)))
   :after yasnippet)
 
-(leaf windmove :ensure t
+(leaf windmove
   :bind
   ("C-x w l" . windmove-right)
   ("C-x w h" . windmove-left)
@@ -1976,8 +1976,6 @@ With optional argument FRAME, return the list of buffers of FRAME."
 (leaf elvish-mode :ensure t)
 
 (leaf fish-mode :ensure t)
-
-(leaf docker-compose-mode :ensure t)
 
 (leaf ansible :ensure t)
 (leaf ansible-doc :ensure t
@@ -2856,8 +2854,6 @@ expansion, then cdlatex expansion."
   (elcord-refresh-rate . 1)
   (elcord-boring-buffers-regexp-list . nil)
   (elcord-use-major-mode-as-main-icon . t))
-
-(leaf emureader :ensure t)
 
 (leaf nerd-icons
   :ensure (nerd-icons :host github :repo "rainstormstudio/nerd-icons.el"))

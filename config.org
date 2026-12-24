@@ -214,6 +214,63 @@ emacs --quick --script ~/.emacs.d/gen-env-file.el
 
     (leaf blackout :ensure t))
 #+end_src
+*** Elpaca
+#+begin_src emacs-lisp :tangle no
+  (eval-and-compile
+    (setq custom-file (make-temp-file "emacs-custom-")))
+
+  (defvar elpaca-installer-version 0.12)
+  (defvar elpaca-directory (expand-file-name "elpaca/" user-emacs-directory))
+  (defvar elpaca-builds-directory (expand-file-name "builds/" elpaca-directory))
+  (defvar elpaca-sources-directory (expand-file-name "sources/" elpaca-directory))
+  (defvar elpaca-order '(elpaca :repo "https://github.com/progfolio/elpaca.git"
+                                :ref nil :depth 1 :inherit ignore
+                                :files (:defaults "elpaca-test.el" (:exclude "extensions"))
+                                :build (:not elpaca-activate)))
+  (let* ((repo  (expand-file-name "elpaca/" elpaca-sources-directory))
+         (build (expand-file-name "elpaca/" elpaca-builds-directory))
+         (order (cdr elpaca-order))
+         (default-directory repo))
+    (add-to-list 'load-path (if (file-exists-p build) build repo))
+    (unless (file-exists-p repo)
+      (make-directory repo t)
+      (when (<= emacs-major-version 28) (require 'subr-x))
+      (condition-case-unless-debug err
+          (if-let* ((buffer (pop-to-buffer-same-window "*elpaca-bootstrap*"))
+                    ((zerop (apply #'call-process `("git" nil ,buffer t "clone"
+                                                    ,@(when-let* ((depth (plist-get order :depth)))
+                                                        (list (format "--depth=%d" depth) "--no-single-branch"))
+                                                    ,(plist-get order :repo) ,repo))))
+                    ((zerop (call-process "git" nil buffer t "checkout"
+                                          (or (plist-get order :ref) "--"))))
+                    (emacs (concat invocation-directory invocation-name))
+                    ((zerop (call-process emacs nil buffer nil "-Q" "-L" "." "--batch"
+                                          "--eval" "(byte-recompile-directory \".\" 0 'force)")))
+                    ((require 'elpaca))
+                    ((elpaca-generate-autoloads "elpaca" repo)))
+              (progn (message "%s" (buffer-string)) (kill-buffer buffer))
+            (error "%s" (with-current-buffer buffer (buffer-string))))
+        ((error) (warn "%s" err) (delete-directory repo 'recursive))))
+    (unless (require 'elpaca-autoloads nil t)
+      (require 'elpaca)
+      (elpaca-generate-autoloads "elpaca" repo)
+      (let ((load-source-file-function nil)) (load "./elpaca-autoloads"))))
+  (add-hook 'after-init-hook #'elpaca-process-queues)
+  (elpaca `(,@elpaca-order))
+
+  (elpaca leaf)
+  (elpaca leaf-keywords    
+    (leaf-keywords-init))
+
+  (elpaca-wait)
+
+  (setq leaf-expand-minimally t
+        leaf-enable-imenu-support t
+        leaf-alias-keyword-alist '((:ensure . :elpaca)))
+
+  (leaf blackout :ensure t)
+  (elpaca-wait)
+#+end_src
 ** GCMH - garbage collection
 #+begin_src emacs-lisp
   (leaf gcmh :ensure t
@@ -1596,7 +1653,7 @@ Most of it was from prot's config
 * Windows Management
 ** Wind move
 #+begin_src emacs-lisp
-  (leaf windmove :ensure t
+  (leaf windmove
     :bind
     ("C-x w l" . windmove-right)
     ("C-x w h" . windmove-left)
@@ -2420,8 +2477,6 @@ Pop window
   (leaf elvish-mode :ensure t)
 
   (leaf fish-mode :ensure t)
-
-  (leaf docker-compose-mode :ensure t)
 
   (leaf ansible :ensure t)
   (leaf ansible-doc :ensure t
@@ -3478,10 +3533,7 @@ Manage chezmoi repo everywhere
     (elcord-boring-buffers-regexp-list . nil)
     (elcord-use-major-mode-as-main-icon . t))
 #+end_src
-** PDF reader
-#+begin_src emacs-lisp
-  (leaf emureader :ensure t)
-#+end_src
+
 * Libs
 ** nerd-icons
 #+begin_src emacs-lisp
