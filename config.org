@@ -3478,7 +3478,10 @@ Manage chezmoi repo everywhere
     (elcord-boring-buffers-regexp-list . nil)
     (elcord-use-major-mode-as-main-icon . t))
 #+end_src
-
+** PDF reader
+#+begin_src emacs-lisp
+  (leaf emureader :ensure t)
+#+end_src
 * Libs
 ** nerd-icons
 #+begin_src emacs-lisp

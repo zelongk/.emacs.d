@@ -2857,6 +2857,8 @@ expansion, then cdlatex expansion."
   (elcord-boring-buffers-regexp-list . nil)
   (elcord-use-major-mode-as-main-icon . t))
 
+(leaf emureader :ensure t)
+
 (leaf nerd-icons
   :ensure (nerd-icons :host github :repo "rainstormstudio/nerd-icons.el"))
 
