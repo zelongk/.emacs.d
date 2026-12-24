@@ -837,7 +837,6 @@ Specific to the current window's mode line.")
   ("S-<return>"   . embark-dwim)        ; overrides `xref-find-definitions'
   ([remap describe-bindings] . embark-bindings)
   (:embark-file-map
-   ("S"        . sudo-find-file)
    ("R"        . rename-file)
    ("2"        . (my/embark-split-action find-file split-window-below))
    ("3"        . (my/embark-split-action find-file split-window-right))
@@ -1852,12 +1851,7 @@ With optional argument FRAME, return the list of buffers of FRAME."
   :config
   (setq denote-directory (expand-file-name "~/Documents/notes/")
         denote-org-store-link-to-heading 'id)
-
-  ;; Automatically rename Denote buffers when opening them so that
-  ;; instead of their long file name they have, for example, a literal
-  ;; "[D]" followed by the file's title.  Read the docstring of
-  ;; `denote-rename-buffer-format' for how to modify this.
-  (denote-rename-buffer-mode 1))
+  )
 
 (leaf consult-denote :ensure t
   :global-minor-mode consult-denote-mode
